@@ -1,0 +1,123 @@
+# ============================================================================
+# GITHUB ACTIONS - CI/CD PARA ROBOT FRAMEWORK
+# ============================================================================
+# O que é CI/CD?
+# CI = Continuous Integration (Integração Contínua)
+# CD = Continuous Delivery (Entrega Contínua)
+#
+# Este arquivo configura a execução automática dos testes sempre que:
+# - Um push é feito na branch main ou develop
+# - Um Pull Request é aberto para a branch main
+#
+# VANTAGENS:
+# - Testes rodam automaticamente sem intervenção manual
+# - Falhas são detectadas imediatamente
+# - Histórico de execuções fica registrado no GitHub
+# ============================================================================
+
+name: Robot Framework Tests
+
+# ============================================================================
+# GATILHOS - Quando este workflow será executado
+# ============================================================================
+on:
+  # Executa ao fazer push nas branches principais
+  push:
+    branches:
+      - main
+      - develop
+
+  # Executa ao abrir ou atualizar um Pull Request para main
+  pull_request:
+    branches:
+      - main
+
+  # Permite executar manualmente pela interface do GitHub
+  workflow_dispatch:
+
+# ============================================================================
+# JOBS - Tarefas que serão executadas
+# ============================================================================
+jobs:
+  test:
+    # Sistema operacional onde os testes vão rodar
+    runs-on: ubuntu-latest
+
+    steps:
+      # ------------------------------------------------------------------
+      # PASSO 1: Baixa o código do repositório
+      # ------------------------------------------------------------------
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      # ------------------------------------------------------------------
+      # PASSO 2: Configura o Python
+      # ------------------------------------------------------------------
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # ------------------------------------------------------------------
+      # PASSO 3: Instala as dependências do projeto
+      # ------------------------------------------------------------------
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      # ------------------------------------------------------------------
+      # PASSO 4: Instala o Google Chrome
+      # O Chrome é necessário para o Selenium rodar os testes
+      # ------------------------------------------------------------------
+      - name: Instalar Google Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      # ------------------------------------------------------------------
+      # PASSO 5: Cria os diretórios de evidências
+      # ------------------------------------------------------------------
+      - name: Criar diretórios de evidências
+        run: |
+          mkdir -p reports
+          mkdir -p screenshots
+
+      # ------------------------------------------------------------------
+      # PASSO 6: Executa os testes Robot Framework
+      # ------------------------------------------------------------------
+      - name: Executar testes
+        run: |
+          python -m robot \
+            --outputdir reports \
+            --variable HEADLESS:True \
+            tests/
+        # O teste continua mesmo se houver falhas (para publicar o relatório)
+        continue-on-error: true
+
+      # ------------------------------------------------------------------
+      # PASSO 7: Publica os relatórios como artefatos
+      # Artefatos ficam disponíveis para download na aba Actions do GitHub
+      # ------------------------------------------------------------------
+      - name: Publicar relatórios como artefatos
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: robot-reports-${{ github.run_number }}
+          path: |
+            reports/log.html
+            reports/report.html
+            reports/output.xml
+            screenshots/
+          retention-days: 30
+
+      # ------------------------------------------------------------------
+      # PASSO 8: Exibe resumo dos resultados no GitHub
+      # ------------------------------------------------------------------
+      - name: Resumo dos resultados
+        if: always()
+        run: |
+          echo "## 🤖 Resultado dos Testes Robot Framework" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if [ -f reports/output.xml ]; then
+            echo "✅ Relatórios gerados com sucesso" >> $GITHUB_STEP_SUMMARY
+            echo "📁 Faça o download dos artefatos para ver o relatório completo" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ Relatórios não foram gerados" >> $GITHUB_STEP_SUMMARY
+          fi

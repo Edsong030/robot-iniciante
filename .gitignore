@@ -1,19 +1,38 @@
 # ============================================================================
-# GIT IGNORE - ARQUIVOS QUE NÃO DEVEM SER VERSIONADOS
+# .GITIGNORE - ARQUIVOS QUE NÃO DEVEM SER VERSIONADOS
 # ============================================================================
-# Este arquivo diz ao Git quais arquivos NÃO devem ser enviados ao repositório.
+# Este arquivo diz ao Git quais arquivos NÃO devem ir para o repositório.
 #
-# POR QUE IGNORAR ARQUIVOS?
-# 1. Arquivos gerados automaticamente (não precisam de backup)
-# 2. Arquivos sensíveis (senhas, tokens, chaves)
-# 3. Arquivos do sistema operacional
-# 4. Arquivos de dependências (são baixados, não commitados)
+# REGRA GERAL:
+# - Código-fonte → versiona (tests/, resources/, *.py, *.robot)
+# - Arquivos gerados → NÃO versiona (reports/, screenshots/, __pycache__/)
+# - Segredos → NUNCA versiona (.env, *.key, credentials.json)
 # ============================================================================
+
+# ----------------------------------------------------------------------------
+# ROBOT FRAMEWORK - EVIDÊNCIAS E RELATÓRIOS
+# Gerados automaticamente a cada execução. Não precisam de backup no Git.
+# A regra "pasta/*" ignora o conteúdo mas permite exceções com "!"
+# ----------------------------------------------------------------------------
+
+# Ignora tudo dentro de reports/ e screenshots/, exceto os .gitkeep
+reports/*
+!reports/.gitkeep
+screenshots/*
+!screenshots/.gitkeep
+
+# Arquivos de saída do Robot na raiz (execução manual sem -d)
+output.xml
+log.html
+report.html
+
+# Resultados do Allure (gerados pelo listener)
+allure-results/
+allure-report/
 
 # ----------------------------------------------------------------------------
 # PYTHON
 # ----------------------------------------------------------------------------
-# Arquivos de bytecode (compilados)
 __pycache__/
 *.py[cod]
 *$py.class
@@ -24,53 +43,23 @@ env/
 ENV/
 .venv/
 
-# Distribuição
+# Distribuição / build
 dist/
 build/
 *.egg-info/
 
 # ----------------------------------------------------------------------------
-# ROBOT FRAMEWORK
-# ----------------------------------------------------------------------------
-# Arquivos de saída do Robot (gerados a cada execução)
-output.xml
-log.html
-report.html
-*.html
-
-# Resultados do Allure
-allure-results/
-allure-report/
-
-# Screenshots (são evidências, não código)
-screenshots/*.png
-!screenshots/.gitkeep
-
-# Reports (são evidências, não código)
-reports/*.xml
-reports/*.html
-!reports/.gitkeep
-
-# ----------------------------------------------------------------------------
 # IDEs E EDITORES
 # ----------------------------------------------------------------------------
-# VSCode
 .vscode/
-*.code-workspace
-
-# PyCharm
 .idea/
 *.iml
-
-# Sublime Text
+*.code-workspace
 *.sublime-*
 
-# Vim
+# Vim / Emacs
 *.swp
 *.swo
-*~
-
-# Emacs
 *~
 \#*\#
 
@@ -80,20 +69,15 @@ reports/*.html
 # macOS
 .DS_Store
 .AppleDouble
-.LSOverride
 
 # Windows
 Thumbs.db
 ehthumbs.db
 Desktop.ini
 
-# Linux
-*~
-
 # ----------------------------------------------------------------------------
-# ARQUIVOS SENSÍVEIS (IMPORTANTE!)
+# ARQUIVOS SENSÍVEIS - NUNCA COMMITE ESTES!
 # ----------------------------------------------------------------------------
-# Nunca commite arquivos com senhas, tokens ou chaves!
 .env
 .env.*
 *.pem
