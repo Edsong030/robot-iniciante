@@ -1,0 +1,20 @@
+# ============================================================================
+# DEPENDÊNCIAS DO PROJETO ROBOT FRAMEWORK QA
+# ============================================================================
+# Projeto didático para iniciantes QA
+# Instale com: pip install -r requirements.txt
+#
+# Python recomendado: 3.12
+# ============================================================================
+
+# Robot Framework - Framework principal para automação de testes
+robotframework>=7.0.0
+
+# SeleniumLibrary - Biblioteca para automação web com Selenium
+robotframework-seleniumlibrary>=6.1.0
+
+# Selenium WebDriver - Driver para controle do navegador
+selenium>=4.15.0
+
+# Webdriver Manager - Gerencia automaticamente os drivers dos navegadores
+webdriver-manager>=4.0.0
